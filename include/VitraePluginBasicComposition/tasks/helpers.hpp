@@ -4,10 +4,10 @@
 #include "Vitrae/Assets/Material.hpp"
 #include "Vitrae/Assets/Texture.hpp"
 #include "Vitrae/Collections/ComponentRoot.hpp"
-#include "Vitrae/Collections/MethodCollection.hpp"
+#include "Vitrae/Collections/TheoryCollection.hpp"
 #include "Vitrae/Params/Standard.hpp"
-#include "Vitrae/Pipelines/Compositing/ClearRender.hpp"
-#include "Vitrae/Pipelines/Compositing/SceneRender.hpp"
+#include "Vitrae/Workgraph/Compositing/ClearRender.hpp"
+#include "Vitrae/Workgraph/Compositing/SceneRender.hpp"
 
 #include "dynasma/standalone.hpp"
 

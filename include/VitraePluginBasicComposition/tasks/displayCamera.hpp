@@ -2,14 +2,14 @@
 
 #include "Vitrae/Assets/FrameStore.hpp"
 #include "Vitrae/Collections/ComponentRoot.hpp"
-#include "Vitrae/Collections/MethodCollection.hpp"
+#include "Vitrae/Collections/TheoryCollection.hpp"
 #include "Vitrae/Params/Attribute.hpp"
 #include "Vitrae/Params/Attribute/Default.hpp"
 #include "Vitrae/Params/Standard.hpp"
-#include "Vitrae/Pipelines/Compositing/AdaptTasks.hpp"
-#include "Vitrae/Pipelines/Compositing/ClearRender.hpp"
-#include "Vitrae/Pipelines/Compositing/Function.hpp"
-#include "Vitrae/Pipelines/Compositing/SceneRender.hpp"
+#include "Vitrae/Workgraph/Compositing/AdaptMethods.hpp"
+#include "Vitrae/Workgraph/Compositing/ClearRender.hpp"
+#include "Vitrae/Workgraph/Compositing/Function.hpp"
+#include "Vitrae/Workgraph/Compositing/SceneRender.hpp"
 
 #include "dynasma/standalone.hpp"
 
@@ -19,7 +19,7 @@ using namespace Vitrae;
 
 inline void setupDisplayCamera(ComponentRoot &root)
 {
-    MethodCollection &methodCollection = root.getComponent<MethodCollection>();
+    TheoryCollection &theoryCollection = root.getComponent<TheoryCollection>();
 
     // shadow matrices extractor
     auto p_extractLightProperties =
@@ -75,7 +75,7 @@ inline void setupDisplayCamera(ComponentRoot &root)
                 },
             .friendlyName = "Light properties",
         });
-    methodCollection.registerComposeTask(p_extractLightProperties);
+    theoryCollection.registerComposeMethod(p_extractLightProperties);
 
     // camera matrices extractor
     auto p_extractCameraMatrices =
@@ -111,7 +111,7 @@ inline void setupDisplayCamera(ComponentRoot &root)
                 },
             .friendlyName = "Camera matrices",
         });
-    methodCollection.registerComposeTask(p_extractCameraMatrices);
+    theoryCollection.registerComposeMethod(p_extractCameraMatrices);
 
     // camera properties extractor
     auto p_extractCameraProperties =
@@ -140,26 +140,26 @@ inline void setupDisplayCamera(ComponentRoot &root)
                 },
             .friendlyName = "Camera properties",
         });
-    methodCollection.registerComposeTask(p_extractCameraProperties);
+    theoryCollection.registerComposeMethod(p_extractCameraProperties);
 
-    auto p_renderAdaptor = dynasma::makeStandalone<ComposeAdaptTasks>(
-        ComposeAdaptTasks::SetupParams{.root = root,
-                                       .adaptorAliases =
-                                           {
-                                               {"camera_displayed", "scene_rendered"},
-                                               {"position_view", "position_camera_view"},
-                                               {"fs_target", "fs_display"},
-                                           },
-                                       .desiredOutputs = {ParamSpec{
-                                           "camera_displayed",
-                                           TYPE_INFO<void>,
-                                       }},
-                                       .friendlyName = "Render camera"});
-    methodCollection.registerComposeTask(p_renderAdaptor);
+    auto p_renderAdaptor = dynasma::makeStandalone<ComposeAdaptMethods>(
+        ComposeAdaptMethods::SetupParams{.root = root,
+                                         .adaptorAliases =
+                                             {
+                                                 {"camera_displayed", "scene_rendered"},
+                                                 {"position_view", "position_camera_view"},
+                                                 {"fs_target", "fs_display"},
+                                             },
+                                         .desiredOutputs = {ParamSpec{
+                                             "camera_displayed",
+                                             TYPE_INFO<void>,
+                                         }},
+                                         .friendlyName = "Render camera"});
+    theoryCollection.registerComposeMethod(p_renderAdaptor);
 
-    methodCollection.registerPropertyOption(StandardParam::fragment_color.name,
+    theoryCollection.registerPropertyOption(StandardParam::fragment_color.name,
                                             StandardParam::shade.name);
 
-    methodCollection.registerCompositorOutput("camera_displayed");
+    theoryCollection.registerCompositorOutput("camera_displayed");
 }
 } // namespace VitraePluginBasicComposition

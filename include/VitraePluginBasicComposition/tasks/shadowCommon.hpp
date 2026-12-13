@@ -2,13 +2,13 @@
 
 #include "Vitrae/Assets/FrameStore.hpp"
 #include "Vitrae/Collections/ComponentRoot.hpp"
-#include "Vitrae/Collections/MethodCollection.hpp"
+#include "Vitrae/Collections/TheoryCollection.hpp"
 #include "Vitrae/Data/PixelTyping.hpp"
-#include "Vitrae/Pipelines/Compositing/AdaptTasks.hpp"
-#include "Vitrae/Pipelines/Compositing/ClearRender.hpp"
-#include "Vitrae/Pipelines/Compositing/FrameToTexture.hpp"
-#include "Vitrae/Pipelines/Compositing/SceneRender.hpp"
-#include "Vitrae/Pipelines/Shading/Snippet.hpp"
+#include "Vitrae/Workgraph/Compositing/AdaptMethods.hpp"
+#include "Vitrae/Workgraph/Compositing/ClearRender.hpp"
+#include "Vitrae/Workgraph/Compositing/FrameToTexture.hpp"
+#include "Vitrae/Workgraph/Compositing/SceneRender.hpp"
+#include "Vitrae/Workgraph/Shading/Snippet.hpp"
 
 #include "dynasma/standalone.hpp"
 
@@ -18,9 +18,9 @@ using namespace Vitrae;
 
 inline void setupShadowCommon(ComponentRoot &root)
 {
-    MethodCollection &methodCollection = root.getComponent<MethodCollection>();
+    TheoryCollection &theoryCollection = root.getComponent<TheoryCollection>();
 
-    methodCollection.registerShaderTask(
+    theoryCollection.registerShaderMethod(
         root.getComponent<ShaderSnippetKeeper>().new_asset({ShaderSnippet::StringParams{
             .inputSpecs =
                 {
@@ -40,7 +40,7 @@ inline void setupShadowCommon(ComponentRoot &root)
         }}),
         ShaderStageFlag::Vertex | ShaderStageFlag::Compute);
 
-    methodCollection.registerComposeTask(dynasma::makeStandalone<ComposeFrameToTexture>(
+    theoryCollection.registerComposeMethod(dynasma::makeStandalone<ComposeFrameToTexture>(
         ComposeFrameToTexture::SetupParams<Vitrae::PixelType::DEPTH>{
             .root = root,
             .size{String("ShadowMapSize"), {1024, 1024}},
@@ -58,8 +58,8 @@ inline void setupShadowCommon(ComponentRoot &root)
             .inputTokenNames = {"scene_silhouette_rendered"},
         }));
 
-    methodCollection.registerComposeTask(
-        dynasma::makeStandalone<ComposeAdaptTasks>(ComposeAdaptTasks::SetupParams{
+    theoryCollection.registerComposeMethod(
+        dynasma::makeStandalone<ComposeAdaptMethods>(ComposeAdaptMethods::SetupParams{
             .root = root,
             .adaptorAliases =
                 {

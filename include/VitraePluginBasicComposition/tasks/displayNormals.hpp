@@ -2,9 +2,9 @@
 
 #include "Vitrae/Assets/FrameStore.hpp"
 #include "Vitrae/Collections/ComponentRoot.hpp"
-#include "Vitrae/Collections/MethodCollection.hpp"
-#include "Vitrae/Pipelines/Compositing/AdaptTasks.hpp"
-#include "Vitrae/Pipelines/Shading/Snippet.hpp"
+#include "Vitrae/Collections/TheoryCollection.hpp"
+#include "Vitrae/Workgraph/Compositing/AdaptMethods.hpp"
+#include "Vitrae/Workgraph/Shading/Snippet.hpp"
 
 #include "dynasma/standalone.hpp"
 
@@ -14,9 +14,9 @@ namespace VitraePluginBasicComposition
 
     inline void setupDisplayNormals(ComponentRoot &root)
     {
-        MethodCollection &methodCollection = root.getComponent<MethodCollection>();
+        TheoryCollection &theoryCollection = root.getComponent<TheoryCollection>();
 
-        methodCollection.registerShaderTask(
+        theoryCollection.registerShaderMethod(
             root.getComponent<ShaderSnippetKeeper>().new_asset({ShaderSnippet::StringParams{
                 .inputSpecs =
                     {
@@ -32,7 +32,7 @@ namespace VitraePluginBasicComposition
             }}),
             ShaderStageFlag::Fragment | ShaderStageFlag::Compute);
 
-        methodCollection.registerPropertyOption(StandardParam::fragment_color.name,
+        theoryCollection.registerPropertyOption(StandardParam::fragment_color.name,
                                                 "normal_visualized");
     }
 }

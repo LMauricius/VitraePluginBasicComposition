@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Vitrae/Assets/FrameStore.hpp"
-#include "Vitrae/Pipelines/Compositing/ClearRender.hpp"
-#include "Vitrae/Pipelines/Compositing/SceneRender.hpp"
 #include "Vitrae/Collections/ComponentRoot.hpp"
-#include "Vitrae/Collections/MethodCollection.hpp"
+#include "Vitrae/Collections/TheoryCollection.hpp"
+#include "Vitrae/Workgraph/Compositing/ClearRender.hpp"
+#include "Vitrae/Workgraph/Compositing/SceneRender.hpp"
 
 #include "dynasma/standalone.hpp"
 
@@ -14,12 +14,12 @@ namespace VitraePluginBasicComposition
 
     inline void setupRenderSilhouette(ComponentRoot &root)
     {
-        MethodCollection &methodCollection = root.getComponent<MethodCollection>();
+        TheoryCollection &theoryCollection = root.getComponent<TheoryCollection>();
 
         auto p_clear = root.getComponent<ComposeClearRenderKeeper>().new_asset(
             {ComposeClearRender::SetupParams{.root = root,
                                              .outputTokenNames = {"frame_cleared"}}});
-        methodCollection.registerComposeTask(p_clear);
+        theoryCollection.registerComposeMethod(p_clear);
 
         auto p_forwardRender = root.getComponent<ComposeSceneRenderKeeper>().new_asset(
             {ComposeSceneRender::SetupParams{
@@ -46,8 +46,8 @@ namespace VitraePluginBasicComposition
                         },
                     },
             }});
-        methodCollection.registerComposeTask(p_forwardRender);
+        theoryCollection.registerComposeMethod(p_forwardRender);
 
-        methodCollection.registerPropertyOption("scene_rendered", "scene_silhouette_rendered");
+        theoryCollection.registerPropertyOption("scene_rendered", "scene_silhouette_rendered");
     }
 }
